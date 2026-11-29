@@ -54,6 +54,16 @@ public class BoiteMail {
     @Column(name = "derniere_erreur", length = 500)
     private String derniereErreur;
 
+    @Column(name = "smtp_hote")
+    private String smtpHote;
+
+    @Column(name = "smtp_port")
+    private Integer smtpPort;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "smtp_securite")
+    private SecuriteConnexion smtpSecurite;
+
     @Column(name = "cree_par", nullable = false)
     private UUID creePar;
 

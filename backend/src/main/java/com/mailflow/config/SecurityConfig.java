@@ -57,6 +57,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/boites-mail/*/synchroniser").hasAnyRole("ADMIN", "MANAGER")
                         .requestMatchers(HttpMethod.POST, "/api/boites-mail/*/resynchroniser").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/audit").hasAnyRole("ADMIN", "AUDITEUR")
+                        .requestMatchers(HttpMethod.POST, "/api/mails/envoi", "/api/mails/*/reponse").hasAnyRole("ADMIN", "MANAGER", "AGENT")
+                        .requestMatchers(HttpMethod.PUT, "/api/boites-mail/*/smtp").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(jwtConverter)));
         return http.build();

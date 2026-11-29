@@ -15,6 +15,7 @@ public class ValidateurHote {
     private static final Set<Integer> PORTS_IMAP = Set.of(143, 993);
     private static final Pattern HOTE = Pattern.compile("^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$");
 
+    private static final Set<Integer> PORTS_SMTP = Set.of(465, 587);
     private final boolean dev;
 
     public ValidateurHote(@Value("${mailflow.mail.dev:false}") boolean dev) {
@@ -24,6 +25,14 @@ public class ValidateurHote {
     public void verifierImap(String hote, int port, SecuriteConnexion securite) {
         if (!dev) {
             if (!PORTS_IMAP.contains(port)) throw refus("Port IMAP autorisé : 143 ou 993");
+            if (securite == SecuriteConnexion.AUCUNE) throw refus("Une connexion chiffrée est obligatoire");
+        }
+        verifierHote(hote);
+    }
+
+    public void verifierSmtp(String hote, int port, SecuriteConnexion securite) {
+        if (!dev) {
+            if (!PORTS_SMTP.contains(port)) throw refus("Port SMTP autorisé : 465 ou 587");
             if (securite == SecuriteConnexion.AUCUNE) throw refus("Une connexion chiffrée est obligatoire");
         }
         verifierHote(hote);

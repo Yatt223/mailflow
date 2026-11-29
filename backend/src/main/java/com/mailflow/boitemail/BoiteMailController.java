@@ -53,6 +53,14 @@ public class BoiteMailController {
         service.supprimer(Acteur.de(jwt), id);
     }
 
+    @PutMapping("/{id}/smtp")
+    @PreAuthorize("hasRole('ADMIN')")
+    public BoiteMailResponse configurerSmtp(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
+                                            @Valid @RequestBody ConfigurationSmtpRequest req) {
+        return BoiteMailResponse.from(service.configurerSmtp(
+                Acteur.de(jwt), id, req.smtpHote(), req.smtpPort(), req.smtpSecurite()));
+    }
+
     @PostMapping("/{id}/synchroniser")
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     public SynchroResponse synchroniser(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {

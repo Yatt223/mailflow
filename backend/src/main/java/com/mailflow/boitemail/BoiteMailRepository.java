@@ -20,6 +20,7 @@ public interface BoiteMailRepository extends JpaRepository<BoiteMail, UUID> {
 
     boolean existsByOrganisationIdAndAdresseIgnoreCase(UUID organisationId, String adresse);
 
+
     @Transactional
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("update BoiteMail b set b.derniereUid = :uid, b.uidValidity = :validity "

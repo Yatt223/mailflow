@@ -17,6 +17,7 @@ public class BoiteMailService {
     private final ConnexionsImap connexions;
     private final ValidateurHote validateur;
     private final SynchronisationService synchronisation;
+    private final ConnexionsSmtp connexionsSmtp;
 
     public BoiteMail creer(Acteur a, CreationBoiteRequest r) {
         String adresse = r.adresse().trim().toLowerCase();
@@ -59,6 +60,18 @@ public class BoiteMailService {
             b.setDerniereErreur(null);
         }
         if (actif != null) b.setActif(actif);
+        return boites.save(b);
+    }
+
+    public BoiteMail configurerSmtp(Acteur a, UUID id, String hote, int port, SecuriteConnexion securite) {
+        BoiteMail b = trouver(a, id);
+        validateur.verifierSmtp(hote, port, securite);
+        // La connexion est testée avec les identifiants de la boîte avant d'enregistrer quoi que ce soit
+        connexionsSmtp.tester(hote, port, securite, b.getIdentifiant(),
+                chiffrement.dechiffrer(b.getSecretChiffre(), b.getId()));
+        b.setSmtpHote(hote.trim());
+        b.setSmtpPort(port);
+        b.setSmtpSecurite(securite);
         return boites.save(b);
     }
 

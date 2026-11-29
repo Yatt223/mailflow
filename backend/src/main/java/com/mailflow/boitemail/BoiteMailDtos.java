@@ -20,14 +20,21 @@ public final class BoiteMailDtos {
                                            @Size(min = 1, max = 500) String motDePasse) {}
 
     // Jamais de mot de passe dans une réponse
+    public record ConfigurationSmtpRequest(@NotBlank @Size(max = 255) String smtpHote,
+                                           @Min(1) @Max(65535) int smtpPort,
+                                           @NotNull SecuriteConnexion smtpSecurite) {}
+
+    // Jamais de mot de passe dans une réponse
     public record BoiteMailResponse(UUID id, String nom, String adresse, String imapHote,
                                     int imapPort, SecuriteConnexion imapSecurite,
                                     String identifiant, boolean actif, Instant derniereSynchro,
-                                    String derniereErreur, Instant creeLe) {
+                                    String derniereErreur, Instant creeLe,
+                                    String smtpHote, Integer smtpPort, SecuriteConnexion smtpSecurite) {
         public static BoiteMailResponse from(BoiteMail b) {
             return new BoiteMailResponse(b.getId(), b.getNom(), b.getAdresse(), b.getImapHote(),
                     b.getImapPort(), b.getImapSecurite(), b.getIdentifiant(), b.isActif(),
-                    b.getDerniereSynchro(), b.getDerniereErreur(), b.getCreeLe());
+                    b.getDerniereSynchro(), b.getDerniereErreur(), b.getCreeLe(),
+                    b.getSmtpHote(), b.getSmtpPort(), b.getSmtpSecurite());
         }
     }
 
