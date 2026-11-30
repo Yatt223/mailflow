@@ -1,6 +1,6 @@
 package com.mailflow.fichier;
 
-import com.mailflow.audit.Audit;
+
 import jakarta.servlet.http.HttpServletRequest;
 import com.mailflow.auth.Acteur;
 import com.mailflow.fichier.LienDtos.*;
@@ -23,7 +23,7 @@ public class LienPartageController {
 
     @PostMapping("/fichiers/{id}/liens")
     @ResponseStatus(HttpStatus.CREATED)
-    @Audit(action = "LIEN_CREE", type = "FICHIER")
+    //@Audit(action = "LIEN_CREE", type = "FICHIER")
     public LienCreeResponse creer(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
                                   @Valid @RequestBody(required = false) CreationLienRequest req) {
         Integer duree = req == null ? null : req.dureeHeures();
@@ -41,7 +41,7 @@ public class LienPartageController {
 
     @DeleteMapping("/fichiers/{id}/liens/{lienId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Audit(action = "LIEN_REVOQUE", type = "FICHIER")
+    //@Audit(action = "LIEN_REVOQUE", type = "FICHIER")
     public void revoquer(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
                          @PathVariable UUID lienId) {
         service.revoquer(Acteur.de(jwt), id, lienId);

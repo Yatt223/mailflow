@@ -5,6 +5,7 @@ import com.mailflow.organisation.Organisation;
 import com.mailflow.organisation.OrganisationRepository;
 import com.mailflow.utilisateur.*;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -14,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.Map;
 import java.util.Optional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -46,9 +48,14 @@ public class AuthService {
         boolean valide = motDePasseValide && candidat.filter(Utilisateur::isActif).isPresent();
 
         if (!valide) {
-            // Email inconnu : aucune organisation à laquelle rattacher l'événement, donc pas de ligne d'audit
-            candidat.ifPresent(u -> audit.enregistrer(u.getOrganisationId(), u.getId(),
-                    "CONNEXION_ECHEC", "UTILISATEUR", u.getId(), Map.of("ip", String.valueOf(ip))));
+            if (candidat.isPresent()) {
+                Utilisateur u = candidat.get();
+                audit.enregistrer(u.getOrganisationId(), u.getId(), "CONNEXION_ECHEC", "UTILISATEUR",
+                        u.getId(), Map.of("ip", String.valueOf(ip)));
+            } else {
+                // Aucune organisation à laquelle rattacher la ligne d'audit : simple trace applicative
+                log.warn("Connexion refusée pour un email inconnu depuis {}", ip);
+            }
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Identifiants invalides");
         }
         Utilisateur u = candidat.get();

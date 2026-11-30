@@ -19,7 +19,6 @@ public class AuditController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN','AUDITEUR')")
-    @Audit(action = "AUDIT_CONSULTE", type = "AUDIT")
     public PagedModel<EntreeAuditResponse> consulter(
             @AuthenticationPrincipal Jwt jwt,
             @RequestParam(required = false) String action,

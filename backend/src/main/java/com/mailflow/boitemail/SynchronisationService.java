@@ -19,16 +19,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import java.io.IOException;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.Date;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
+import com.mailflow.audit.AuditService;
 
 @Slf4j
 @Service
@@ -43,6 +37,7 @@ public class SynchronisationService {
     private final ChiffrementSecrets chiffrement;
     private final ExtracteurMime extracteur;
     private final IngestionMailService ingestion;
+    private final AuditService audit;
     private final Set<UUID> enCours = ConcurrentHashMap.newKeySet();
 
     public record Resultat(int importes, int erreurs) {}
@@ -119,6 +114,17 @@ public class SynchronisationService {
             erreur = "Erreur interne de synchronisation";
             log.error("Synchronisation en échec pour la boîte {}", boiteId, e);
         }
+
+        // Trace d'audit de la relève (sans utilisateur : relève automatique ou manuelle)
+        if (importes > 0 || erreurs > 0) {
+            try {
+                audit.enregistrer(b.getOrganisationId(), null, "BOITE_MAIL_IMPORT", "BOITE_MAIL", b.getId(),
+                        Map.of("importes", String.valueOf(importes), "erreurs", String.valueOf(erreurs)));
+            } catch (RuntimeException exAudit) {
+                log.error("Audit de l'import impossible pour la boîte {}", b.getId(), exAudit);
+            }
+        }
+
         boites.noterResultat(boiteId, Instant.now(), tronquer(erreur, 500));
         return new Resultat(importes, erreurs);
     }

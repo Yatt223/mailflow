@@ -100,7 +100,7 @@ public class AuditService {
         return new PageImpl<>(lignes, PageRequest.of(page, taille), total);
     }
 
-    // JSON plat (clés et valeurs texte), échappé à la main pour ne dépendre d'aucune bibliothèque
+    // JSON plat (clés et valeurs texte), échappé à la main
     private static String enJson(Map<String, String> details) {
         if (details == null || details.isEmpty()) return null;
         StringBuilder sb = new StringBuilder("{");

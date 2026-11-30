@@ -1,5 +1,6 @@
 package com.mailflow.config;
 
+import com.mailflow.audit.AuditAccessDeniedHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -25,7 +26,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain filterChain(HttpSecurity http, AuditAccessDeniedHandler refus) throws Exception {
         JwtGrantedAuthoritiesConverter roles = new JwtGrantedAuthoritiesConverter();
         roles.setAuthoritiesClaimName("role");
         roles.setAuthorityPrefix("ROLE_");
@@ -43,6 +44,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/mails").hasAnyRole("ADMIN", "MANAGER", "AGENT")
                         .requestMatchers(HttpMethod.PUT, "/api/mails/*/assignation").hasAnyRole("ADMIN", "MANAGER")
                         .requestMatchers(HttpMethod.DELETE, "/api/mails/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/mails/envoi", "/api/mails/*/reponse").hasAnyRole("ADMIN", "MANAGER", "AGENT")
                         .requestMatchers(HttpMethod.POST, "/api/fichiers", "/api/mails/*/fichiers").hasAnyRole("ADMIN", "MANAGER", "AGENT")
                         .requestMatchers(HttpMethod.PUT, "/api/fichiers/*/contenu").hasAnyRole("ADMIN", "MANAGER", "AGENT")
                         .requestMatchers(HttpMethod.POST, "/api/equipes").hasAnyRole("ADMIN", "MANAGER")
@@ -53,14 +55,16 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/boites-mail").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/boites-mail", "/api/boites-mail/*").hasAnyRole("ADMIN", "MANAGER")
                         .requestMatchers(HttpMethod.PATCH, "/api/boites-mail/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/boites-mail/*/smtp").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/boites-mail/*").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/boites-mail/*/synchroniser").hasAnyRole("ADMIN", "MANAGER")
                         .requestMatchers(HttpMethod.POST, "/api/boites-mail/*/resynchroniser").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/audit").hasAnyRole("ADMIN", "AUDITEUR")
-                        .requestMatchers(HttpMethod.POST, "/api/mails/envoi", "/api/mails/*/reponse").hasAnyRole("ADMIN", "MANAGER", "AGENT")
-                        .requestMatchers(HttpMethod.PUT, "/api/boites-mail/*/smtp").hasRole("ADMIN")
                         .anyRequest().authenticated())
-                .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(jwtConverter)));
+                .oauth2ResourceServer(o -> {
+                    o.jwt(j -> j.jwtAuthenticationConverter(jwtConverter));
+                    o.accessDeniedHandler(refus);
+                });
         return http.build();
     }
 }
