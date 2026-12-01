@@ -15,9 +15,17 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./layout/coque').then((m) => m.Coque),
     children: [
+      { path: '', pathMatch: 'full', redirectTo: 'mails' },
       {
-        path: '',
-        pathMatch: 'full',
+        path: 'mails',
+        loadComponent: () => import('./pages/boite-reception').then((m) => m.BoiteReception),
+      },
+      {
+        path: 'mails/:id',
+        loadComponent: () => import('./pages/fiche-mail').then((m) => m.FicheMail),
+      },
+      {
+        path: 'accueil',
         loadComponent: () => import('./pages/accueil').then((m) => m.Accueil),
       },
       {

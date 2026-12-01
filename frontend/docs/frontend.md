@@ -21,3 +21,12 @@
 - Les gardes de routes (connexion, rôle) servent à l'affichage : le serveur reste l'autorité.
 - Les messages d'erreur sont écrits côté frontend ; aucun détail technique n'est affiché.
 - Le contenu des mails sera toujours affiché comme du texte, jamais comme du HTML.
+
+## Boîte de réception (F2)
+
+- `/mails` : liste paginée (20 par page), recherche, filtre par statut, « Mes mails ».
+- `/mails/:id` : fiche d'un mail, pièces jointes, prise en charge, changement de statut, assignation (ADMIN, MANAGER), suppression (ADMIN).
+- Les boutons suivent les règles du backend ; le serveur reste l'autorité (un refus s'affiche en message clair).
+- Le corps d'un mail est affiché comme du texte (jamais en HTML).
+- `Annuaire` traduit les identifiants en noms (liste des utilisateurs réservée aux ADMIN et MANAGER) et est vidé à la déconnexion.
+- Les téléchargements passent par HttpClient (jeton en en-tête) puis un lien temporaire.

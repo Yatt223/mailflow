@@ -152,3 +152,58 @@ dd {
   background: var(--info-fond);
   color: var(--primaire);
 }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.statut {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.statut[data-statut='NOUVEAU'] {
+  background: #fff3cd;
+  color: #7a5b00;
+}
+.statut[data-statut='EN_COURS'] {
+  background: #dbeafe;
+  color: #1d4f9c;
+}
+.statut[data-statut='TRAITE'] {
+  background: #dcfce7;
+  color: #166534;
+}
+
+select {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+  font: inherit;
+  background: #fff;
+}
+input[type='checkbox'] {
+  width: auto;
+}
+button.danger {
+  background: var(--erreur);
+  color: #fff;
+}
+button.secondaire.danger {
+  background: transparent;
+  color: var(--erreur);
+  border: 1px solid var(--erreur);
+}
+.discret {
+  color: var(--texte-doux);
+  font-size: 0.9rem;
+}

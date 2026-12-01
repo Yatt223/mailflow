@@ -1,4 +1,6 @@
 export type Role = 'ADMIN' | 'MANAGER' | 'AGENT' | 'AUDITEUR';
+export type StatutMail = 'NOUVEAU' | 'EN_COURS' | 'TRAITE';
+export const STATUTS: StatutMail[] = ['NOUVEAU', 'EN_COURS', 'TRAITE'];
 
 export interface TokenResponse {
   token: string;
@@ -28,4 +30,54 @@ export interface Moi {
   email: string;
   role: Role;
   organisationId: string;
+}
+
+export interface Page<T> {
+  content: T[];
+  page: { size: number; number: number; totalElements: number; totalPages: number };
+}
+
+export interface MailResume {
+  id: string;
+  expediteur: string;
+  objet: string;
+  statut: StatutMail;
+  assigneA: string | null;
+  recuLe: string;
+  direction: 'ENTRANT' | 'SORTANT';
+  destinataires: string;
+}
+
+export interface MailDetail {
+  id: string;
+  expediteur: string;
+  destinataires: string[];
+  copie: string[];
+  objet: string;
+  corps: string;
+  statut: StatutMail;
+  assigneA: string | null;
+  recuLe: string;
+  creeLe: string;
+  direction: 'ENTRANT' | 'SORTANT';
+  piecesIgnorees: number;
+}
+
+export interface FichierMeta {
+  id: string;
+  nom: string;
+  typeMime: string;
+  tailleOctets: number;
+  proprietaireId: string | null;
+  mailId: string | null;
+  creeLe: string;
+}
+
+export interface UtilisateurResume {
+  id: string;
+  email: string;
+  prenom: string;
+  nom: string;
+  role: Role;
+  actif: boolean;
 }

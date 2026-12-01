@@ -17,12 +17,7 @@ interface Entree {
       <a class="marque" routerLink="/">MailFlow</a>
       <nav aria-label="Navigation principale">
         @for (entree of entrees(); track entree.lien) {
-          <a
-            [routerLink]="entree.lien"
-            routerLinkActive="actif"
-            [routerLinkActiveOptions]="{ exact: true }"
-            >{{ entree.libelle }}</a
-          >
+          <a [routerLink]="entree.lien" routerLinkActive="actif">{{ entree.libelle }}</a>
         }
       </nav>
       <div class="utilisateur">
@@ -91,7 +86,10 @@ export class Coque {
   protected readonly auth = inject(AuthService);
 
   // Les prochaines étapes ajoutent ici leurs entrées, avec les rôles autorisés
-  private readonly toutes: Entree[] = [{ libelle: 'Accueil', lien: '/', roles: null }];
+  private readonly toutes: Entree[] = [
+    { libelle: 'Boîte de réception', lien: '/mails', roles: null },
+    { libelle: 'Ma session', lien: '/accueil', roles: null },
+  ];
 
   protected readonly entrees = computed(() =>
     this.toutes.filter((e) => e.roles === null || this.auth.possedeRole(e.roles)),
