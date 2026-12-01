@@ -46,16 +46,19 @@ public class FichierController {
     }
 
     @GetMapping("/fichiers/partages")
-    public PagedModel<FichierResponse> partagesAvecMoi(@AuthenticationPrincipal Jwt jwt,
-                                                       @RequestParam(defaultValue = "0") int page,
-                                                       @RequestParam(defaultValue = "20") int size) {
-        return new PagedModel<>(service.partagesAvecMoi(Acteur.de(jwt), pageable(page, size))
-                .map(FichierResponse::from));
+    public PagedModel<FichierDroitResponse> partagesAvecMoi(@AuthenticationPrincipal Jwt jwt,
+                                                            @RequestParam(defaultValue = "0") int page,
+                                                            @RequestParam(defaultValue = "20") int size) {
+        Acteur a = Acteur.de(jwt);
+        return new PagedModel<>(service.partagesAvecMoi(a, pageable(page, size))
+                .map(f -> FichierDroitResponse.from(f, service.droitDe(a, f))));
     }
 
     @GetMapping("/fichiers/{id}")
-    public FichierResponse lire(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
-        return FichierResponse.from(service.lireMeta(Acteur.de(jwt), id));
+    public FichierDroitResponse lire(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        Acteur a = Acteur.de(jwt);
+        Fichier f = service.lireMeta(a, id);
+        return FichierDroitResponse.from(f, service.droitDe(a, f));
     }
 
     @GetMapping("/fichiers/{id}/contenu")

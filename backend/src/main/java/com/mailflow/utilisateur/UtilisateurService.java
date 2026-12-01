@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 import java.util.UUID;
+import java.util.Comparator;
 
 @Service
 @RequiredArgsConstructor
@@ -30,6 +31,14 @@ public class UtilisateurService {
         u.setNom(nom.trim());
         u.setRole(role);
         return repository.save(u);
+    }
+
+    public List<Utilisateur> annuaire(UUID organisationId) {
+        return repository.findByOrganisationId(organisationId).stream()
+                .filter(Utilisateur::isActif)
+                .sorted(Comparator.comparing(Utilisateur::getNom, String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(Utilisateur::getPrenom, String.CASE_INSENSITIVE_ORDER))
+                .toList();
     }
 
     public List<Utilisateur> lister(UUID organisationId) {

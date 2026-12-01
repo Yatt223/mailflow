@@ -44,4 +44,10 @@ public class UtilisateurController {
         return UtilisateurResponse.from(service.creer(orgId, req.email(), req.motDePasse(),
                 req.prenom(), req.nom(), req.role()));
     }
+
+    @GetMapping("/annuaire")
+    public List<AnnuaireResponse> annuaire(@AuthenticationPrincipal Jwt jwt) {
+        UUID orgId = UUID.fromString(jwt.getClaimAsString("org"));
+        return service.annuaire(orgId).stream().map(AnnuaireResponse::from).toList();
+    }
 }

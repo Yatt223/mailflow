@@ -271,6 +271,11 @@ public class FichierService {
         return partages.findByFichierId(f.getId());
     }
 
+    @Transactional(readOnly = true)
+    public Droit droitDe(Acteur a, Fichier f) {
+        return droitSur(a, f);
+    }
+
     @Transactional
     public void retirerPartage(Acteur a, UUID fichierId, UUID partageId) {
         Fichier f = charger(a, fichierId, Droit.PROPRIETAIRE);
