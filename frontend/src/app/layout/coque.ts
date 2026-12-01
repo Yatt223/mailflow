@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { Role } from '../core/models';
+import { Notifications } from '../core/notifications';
 
 interface Entree {
   libelle: string;
@@ -28,7 +29,12 @@ interface Entree {
         </button>
       </div>
     </header>
-    <main class="contenu"><router-outlet /></main>
+    <main class="contenu">
+      @if (notifications.message(); as texte) {
+        <p class="alerte info" role="status">{{ texte }}</p>
+      }
+      <router-outlet />
+    </main>
   `,
   styles: `
     .barre {
@@ -94,4 +100,6 @@ export class Coque {
   protected readonly entrees = computed(() =>
     this.toutes.filter((e) => e.roles === null || this.auth.possedeRole(e.roles)),
   );
+
+  protected readonly notifications = inject(Notifications);
 }

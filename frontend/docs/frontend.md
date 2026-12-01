@@ -30,3 +30,13 @@
 - Le corps d'un mail est affiché comme du texte (jamais en HTML).
 - `Annuaire` traduit les identifiants en noms (liste des utilisateurs réservée aux ADMIN et MANAGER) et est vidé à la déconnexion.
 - Les téléchargements passent par HttpClient (jeton en en-tête) puis un lien temporaire.
+
+## Rédiger et répondre (F3)
+
+- `/mails/nouveau` : nouveau mail (ADMIN, MANAGER, AGENT). Boîte d'envoi, À, Cc, objet, message, pièces jointes.
+- Fiche d'un mail : « Répondre » et « Répondre à tous ». Le serveur construit les destinataires et l'objet.
+- Les fichiers sont déposés un par un (`POST /api/fichiers`) puis rattachés à l'envoi. Une nouvelle tentative
+  après un échec ne redépose pas les fichiers déjà envoyés.
+- L'expéditeur est toujours l'adresse de la boîte choisie : il n'est jamais saisi.
+- La liste des boîtes d'envoi vient de `GET /api/boites-mail/expedition` (sans hôtes ni identifiants).
+- Messages d'erreur dédiés : limite d'envois (429), serveur de messagerie refusant le mail (502), fichier refusé.

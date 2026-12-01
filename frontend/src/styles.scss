@@ -207,3 +207,34 @@ button.secondaire.danger {
   color: var(--texte-doux);
   font-size: 0.9rem;
 }
+
+textarea {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+  font: inherit;
+  background: #fff;
+  resize: vertical;
+}
+
+.bouton {
+  display: inline-block;
+  padding: 0.55rem 1.1rem;
+  border-radius: 8px;
+  background: var(--primaire);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+.bouton:hover {
+  filter: brightness(1.1);
+}
+
+.titre-ligne {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}

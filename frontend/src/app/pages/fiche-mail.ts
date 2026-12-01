@@ -10,10 +10,12 @@ import { FichiersApi } from '../core/fichiers-api';
 import { estUuid, formaterTaille, LIBELLES_STATUT } from '../core/format';
 import { MailsApi } from '../core/mails-api';
 import { FichierMeta, MailDetail, StatutMail } from '../core/models';
+import { Notifications } from '../core/notifications';
+import { ReponseMail } from './reponse-mail';
 
 @Component({
   selector: 'app-fiche-mail',
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, ReponseMail],
   template: `
     <p><a routerLink="/mails">← Retour à la boîte de réception</a></p>
 
@@ -30,6 +32,9 @@ import { FichierMeta, MailDetail, StatutMail } from '../core/models';
 
       @if (info(); as message) {
         <p class="alerte info" role="status">{{ message }}</p>
+      }
+      @if (reponseId(); as rid) {
+        <p><a [routerLink]="['/mails', rid]">Voir la réponse envoyée</a></p>
       }
       @if (erreurAction(); as message) {
         <p class="alerte erreur" role="alert">{{ message }}</p>
@@ -55,15 +60,36 @@ import { FichierMeta, MailDetail, StatutMail } from '../core/models';
       <section class="carte" aria-label="Actions sur le mail">
         <h2>Actions</h2>
 
+        @if (peutRepondre()) {
+          <div class="rangee">
+            <button type="button" [disabled]="occupe()" (click)="ouvrirReponse('simple')">
+              Répondre
+            </button>
+            <button
+              type="button"
+              class="secondaire"
+              [disabled]="occupe()"
+              (click)="ouvrirReponse('tous')"
+            >
+              Répondre à tous
+            </button>
+          </div>
+        }
+
         @if (peutPrendre() || suivants().length > 0) {
           <div class="rangee">
             @if (peutPrendre()) {
-              <button type="button" [disabled]="occupe()" (click)="prendre()">
+              <button type="button" class="secondaire" [disabled]="occupe()" (click)="prendre()">
                 Prendre en charge
               </button>
             }
             @for (cible of suivants(); track cible) {
-              <button type="button" [disabled]="occupe()" (click)="changerStatut(cible)">
+              <button
+                type="button"
+                class="secondaire"
+                [disabled]="occupe()"
+                (click)="changerStatut(cible)"
+              >
                 {{ libelleAction(cible, m.statut) }}
               </button>
             }
@@ -117,6 +143,15 @@ import { FichierMeta, MailDetail, StatutMail } from '../core/models';
           <p class="discret">Aucune action disponible pour ce mail avec votre rôle.</p>
         }
       </section>
+
+      @if (modeReponse() !== 'aucun') {
+        <app-reponse-mail
+          [mail]="m"
+          [repondreATous]="modeReponse() === 'tous'"
+          (annule)="modeReponse.set('aucun')"
+          (repondu)="apresReponse($event)"
+        />
+      }
 
       <section class="carte">
         <h2>Message</h2>
@@ -209,6 +244,7 @@ export class FicheMail {
   private readonly mails = inject(MailsApi);
   private readonly fichiers = inject(FichiersApi);
   private readonly router = inject(Router);
+  private readonly notifications = inject(Notifications);
   protected readonly auth = inject(AuthService);
   protected readonly annuaire = inject(Annuaire);
 
@@ -222,9 +258,14 @@ export class FicheMail {
   protected readonly info = signal<string | null>(null);
   protected readonly occupe = signal(false);
   protected readonly confirmerSuppression = signal(false);
+  protected readonly modeReponse = signal<'aucun' | 'simple' | 'tous'>('aucun');
+  protected readonly reponseId = signal<string | null>(null);
 
   protected readonly estGestionnaire = computed(() => this.auth.possedeRole(['ADMIN', 'MANAGER']));
   protected readonly estAdmin = computed(() => this.auth.role() === 'ADMIN');
+  protected readonly peutRepondre = computed(
+    () => this.mail() !== null && this.auth.possedeRole(['ADMIN', 'MANAGER', 'AGENT']),
+  );
 
   protected readonly peutPrendre = computed(() => {
     const m = this.mail();
@@ -251,7 +292,11 @@ export class FicheMail {
 
   protected readonly aDesActions = computed(
     () =>
-      this.peutPrendre() || this.suivants().length > 0 || this.estGestionnaire() || this.estAdmin(),
+      this.peutRepondre() ||
+      this.peutPrendre() ||
+      this.suivants().length > 0 ||
+      this.estGestionnaire() ||
+      this.estAdmin(),
   );
 
   constructor() {
@@ -266,6 +311,8 @@ export class FicheMail {
           this.erreurAction.set(null);
           this.info.set(null);
           this.confirmerSuppression.set(false);
+          this.modeReponse.set('aucun');
+          this.reponseId.set(null);
         }),
         switchMap((id) => {
           if (!estUuid(id)) {
@@ -294,6 +341,18 @@ export class FicheMail {
   protected libelleAction(cible: StatutMail, actuel: StatutMail): string {
     if (actuel === 'TRAITE') return 'Rouvrir le mail';
     return cible === 'TRAITE' ? 'Marquer comme traité' : 'Passer en cours';
+  }
+
+  protected ouvrirReponse(mode: 'simple' | 'tous'): void {
+    this.modeReponse.set(mode);
+  }
+
+  protected apresReponse(reponse: MailDetail): void {
+    this.modeReponse.set('aucun');
+    this.reponseId.set(reponse.id);
+    this.notifications.afficher('Réponse envoyée.');
+    // Le mail d'origine a pu changer (pris en charge, passé en cours)
+    this.mails.lire(this.id()).subscribe({ next: (m) => this.mail.set(m) });
   }
 
   protected prendre(): void {

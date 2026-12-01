@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './core/guards';
+import { authGuard, roleGuard } from './core/guards';
 
 export const routes: Routes = [
   {
@@ -19,6 +19,11 @@ export const routes: Routes = [
       {
         path: 'mails',
         loadComponent: () => import('./pages/boite-reception').then((m) => m.BoiteReception),
+      },
+      {
+        path: 'mails/nouveau',
+        canActivate: [roleGuard(['ADMIN', 'MANAGER', 'AGENT'])],
+        loadComponent: () => import('./pages/nouveau-mail').then((m) => m.NouveauMail),
       },
       {
         path: 'mails/:id',

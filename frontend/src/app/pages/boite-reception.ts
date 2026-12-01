@@ -16,7 +16,12 @@ const TAILLE_PAGE = 20;
   selector: 'app-boite-reception',
   imports: [RouterLink, DatePipe],
   template: `
-    <h1>Boîte de réception</h1>
+    <div class="titre-ligne">
+      <h1>Boîte de réception</h1>
+      @if (peutFiltrerMesMails()) {
+        <a class="bouton" routerLink="/mails/nouveau">Nouveau mail</a>
+      }
+    </div>
 
     <form class="filtres" (submit)="$event.preventDefault()">
       <div>

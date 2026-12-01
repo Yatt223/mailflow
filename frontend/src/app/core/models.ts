@@ -61,6 +61,7 @@ export interface MailDetail {
   creeLe: string;
   direction: 'ENTRANT' | 'SORTANT';
   piecesIgnorees: number;
+  boiteMailId: string | null;
 }
 
 export interface FichierMeta {
@@ -80,4 +81,26 @@ export interface UtilisateurResume {
   nom: string;
   role: Role;
   actif: boolean;
+}
+
+export interface BoiteExpedition {
+  id: string;
+  nom: string;
+  adresse: string;
+}
+
+export interface EnvoiMailRequest {
+  boiteMailId: string;
+  destinataires: string[];
+  copie: string[];
+  objet: string;
+  corps: string;
+  fichierIds: string[];
+}
+
+export interface ReponseRequest {
+  boiteMailId: string;
+  repondreATous: boolean;
+  corps: string;
+  fichierIds: string[];
 }
