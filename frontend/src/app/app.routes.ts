@@ -1,0 +1,31 @@
+import { Routes } from '@angular/router';
+import { authGuard } from './core/guards';
+
+export const routes: Routes = [
+  {
+    path: 'connexion',
+    loadComponent: () => import('./pages/connexion').then((m) => m.Connexion),
+  },
+  {
+    path: 'inscription',
+    loadComponent: () => import('./pages/inscription').then((m) => m.Inscription),
+  },
+  {
+    path: '',
+    canActivate: [authGuard],
+    loadComponent: () => import('./layout/coque').then((m) => m.Coque),
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        loadComponent: () => import('./pages/accueil').then((m) => m.Accueil),
+      },
+      {
+        path: 'acces-refuse',
+        loadComponent: () => import('./pages/acces-refuse').then((m) => m.AccesRefuse),
+      },
+      // Les prochaines pages se brancheront ici, protégées par roleGuard([...])
+    ],
+  },
+  { path: '**', redirectTo: '' },
+];

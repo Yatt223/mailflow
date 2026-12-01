@@ -1,0 +1,154 @@
+:root {
+  --primaire: #1f4e9c;
+  --primaire-clair: #e6edf8;
+  --texte: #1c2430;
+  --texte-doux: #5b6675;
+  --fond: #f4f6f9;
+  --fond-carte: #ffffff;
+  --bordure: #d8dde5;
+  --erreur: #b3261e;
+  --erreur-fond: #fdecea;
+  --info-fond: #e8f1fb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  color: var(--texte);
+  background: var(--fond);
+  line-height: 1.5;
+}
+
+h1 {
+  font-size: 1.6rem;
+  margin: 0 0 0.5rem;
+}
+h2 {
+  font-size: 1.15rem;
+  margin: 0 0 0.75rem;
+}
+a {
+  color: var(--primaire);
+}
+code {
+  background: var(--primaire-clair);
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+}
+pre {
+  background: #101828;
+  color: #e4e7ec;
+  padding: 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+
+label {
+  display: block;
+  margin: 0.9rem 0 0.25rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+input {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+  font: inherit;
+  background: #fff;
+}
+
+button {
+  margin-top: 1.25rem;
+  padding: 0.6rem 1.1rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--primaire);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button.secondaire {
+  margin: 0;
+  background: transparent;
+  color: var(--primaire);
+  border: 1px solid var(--primaire);
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+:focus-visible {
+  outline: 3px solid #7aa7ea;
+  outline-offset: 2px;
+}
+
+.carte-centree {
+  max-width: 420px;
+  margin: 8vh auto 2rem;
+  padding: 2rem;
+  background: var(--fond-carte);
+  border: 1px solid var(--bordure);
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgb(16 24 40 / 8%);
+}
+.carte-centree button {
+  width: 100%;
+}
+.sous-titre {
+  color: var(--texte-doux);
+  margin: 0 0 1rem;
+}
+.pied {
+  margin: 1.25rem 0 0;
+  font-size: 0.9rem;
+  color: var(--texte-doux);
+}
+
+.carte {
+  background: var(--fond-carte);
+  border: 1px solid var(--bordure);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1.25rem;
+  margin: 0;
+}
+dt {
+  color: var(--texte-doux);
+}
+dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.alerte {
+  padding: 0.65rem 0.9rem;
+  border-radius: 8px;
+  margin: 0.75rem 0;
+  font-size: 0.92rem;
+}
+.alerte.erreur {
+  background: var(--erreur-fond);
+  color: var(--erreur);
+}
+.alerte.info {
+  background: var(--info-fond);
+  color: var(--primaire);
+}
