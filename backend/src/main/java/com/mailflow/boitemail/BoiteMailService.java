@@ -75,6 +75,15 @@ public class BoiteMailService {
         return boites.save(b);
     }
 
+    // Boîtes depuis lesquelles on peut envoyer : actives, avec l'envoi configuré
+    public List<BoiteMail> listerPourEnvoi(Acteur a) {
+        return boites.findByOrganisationIdOrderByNomAsc(a.organisationId()).stream()
+                .filter(BoiteMail::isActif)
+                .filter(b -> b.getSmtpHote() != null && b.getSmtpPort() != null
+                        && b.getSmtpSecurite() != null)
+                .toList();
+    }
+
     public void supprimer(Acteur a, UUID id) {
         boites.delete(trouver(a, id)); // les mails importés sont conservés (boite_mail_id passe à NULL)
     }

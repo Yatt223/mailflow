@@ -38,5 +38,12 @@ public final class BoiteMailDtos {
         }
     }
 
+    // Version minimale pour les rédacteurs : ni hôtes, ni identifiants
+    public record BoiteExpeditionResponse(UUID id, String nom, String adresse) {
+        public static BoiteExpeditionResponse from(BoiteMail b) {
+            return new BoiteExpeditionResponse(b.getId(), b.getNom(), b.getAdresse());
+        }
+    }
+
     public record SynchroResponse(int importes, int erreurs) {}
 }

@@ -61,6 +61,13 @@ public class BoiteMailController {
                 Acteur.de(jwt), id, req.smtpHote(), req.smtpPort(), req.smtpSecurite()));
     }
 
+    @GetMapping("/expedition")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','AGENT')")
+    public List<BoiteExpeditionResponse> pourEnvoi(@AuthenticationPrincipal Jwt jwt) {
+        return service.listerPourEnvoi(Acteur.de(jwt)).stream()
+                .map(BoiteExpeditionResponse::from).toList();
+    }
+
     @PostMapping("/{id}/synchroniser")
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     public SynchroResponse synchroniser(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
