@@ -155,3 +155,82 @@ export interface Collegue {
   nom: string;
   role: Role;
 }
+
+export const ROLES: Role[] = ['ADMIN', 'MANAGER', 'AGENT', 'AUDITEUR'];
+
+export const LIBELLES_ROLE: Record<Role, string> = {
+  ADMIN: 'Administrateur',
+  MANAGER: 'Responsable',
+  AGENT: 'Agent',
+  AUDITEUR: 'Auditeur',
+};
+
+export interface NouvelUtilisateur {
+  prenom: string;
+  nom: string;
+  email: string;
+  motDePasse: string;
+  role: Role;
+}
+
+export type Securite = 'SSL' | 'STARTTLS' | 'AUCUNE';
+
+export interface BoiteMail {
+  id: string;
+  nom: string;
+  adresse: string;
+  imapHote: string;
+  imapPort: number;
+  imapSecurite: Securite;
+  identifiant: string;
+  actif: boolean;
+  derniereSynchro: string | null;
+  derniereErreur: string | null;
+  creeLe: string;
+  smtpHote: string | null;
+  smtpPort: number | null;
+  smtpSecurite: Securite | null;
+}
+
+export interface CreationBoite {
+  nom: string;
+  adresse: string;
+  imapHote: string;
+  imapPort: number;
+  imapSecurite: Securite;
+  identifiant: string;
+  motDePasse: string;
+}
+
+export interface ConfigurationSmtp {
+  smtpHote: string;
+  smtpPort: number;
+  smtpSecurite: Securite;
+}
+
+export interface ResultatSynchro {
+  importes: number;
+  erreurs: number;
+}
+
+export interface EntreeAudit {
+  id: string;
+  utilisateurId: string | null;
+  utilisateurEmail: string | null;
+  action: string;
+  typeObjet: string;
+  objetId: string | null;
+  details: Record<string, string> | null;
+  creeLe: string;
+}
+
+export interface FiltreAudit {
+  action?: string;
+  utilisateurId?: string;
+  typeObjet?: string;
+  objetId?: string;
+  du?: string;
+  au?: string;
+  page: number;
+  size: number;
+}

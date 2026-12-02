@@ -95,6 +95,7 @@ export class Coque {
   private readonly toutes: Entree[] = [
     { libelle: 'Boîte de réception', lien: '/mails', roles: null },
     { libelle: 'Fichiers', lien: '/fichiers', roles: null },
+    { libelle: 'Administration', lien: '/admin', roles: ['ADMIN', 'MANAGER', 'AUDITEUR'] },
     { libelle: 'Ma session', lien: '/accueil', roles: null },
   ];
 

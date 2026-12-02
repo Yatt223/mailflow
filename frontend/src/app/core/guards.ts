@@ -19,3 +19,10 @@ export const roleGuard =
     const router = inject(Router);
     return auth.possedeRole(roles) ? true : router.createUrlTree(['/acces-refuse']);
   };
+
+// Envoie vers le premier onglet d'administration autorisé pour le rôle
+export const redirectionAdmin: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  return router.createUrlTree(['/admin', auth.role() === 'AUDITEUR' ? 'audit' : 'utilisateurs']);
+};

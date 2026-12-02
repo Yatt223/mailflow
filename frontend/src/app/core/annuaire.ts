@@ -36,6 +36,11 @@ export class Annuaire {
     });
   }
 
+  recharger(): void {
+    this.chargePour = null;
+    this.charger();
+  }
+
   nom(id: string | null): string {
     if (!id) return 'Non assigné';
     if (id === this.auth.session()?.utilisateurId) return 'Moi';

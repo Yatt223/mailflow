@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, roleGuard } from './core/guards';
+import { authGuard, redirectionAdmin, roleGuard } from './core/guards';
 
 export const routes: Routes = [
   {
@@ -43,6 +43,35 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/fiche-fichier').then((m) => m.FicheFichier),
       },
       {
+        path: 'admin',
+        canActivate: [roleGuard(['ADMIN', 'MANAGER', 'AUDITEUR'])],
+        loadComponent: () => import('./pages/admin/administration').then((m) => m.Administration),
+        children: [
+          { path: '', pathMatch: 'full', canActivate: [redirectionAdmin], children: [] },
+          {
+            path: 'utilisateurs',
+            canActivate: [roleGuard(['ADMIN', 'MANAGER'])],
+            loadComponent: () =>
+              import('./pages/admin/utilisateurs').then((m) => m.UtilisateursAdmin),
+          },
+          {
+            path: 'equipes',
+            canActivate: [roleGuard(['ADMIN', 'MANAGER'])],
+            loadComponent: () => import('./pages/admin/equipes').then((m) => m.EquipesAdmin),
+          },
+          {
+            path: 'boites-mail',
+            canActivate: [roleGuard(['ADMIN', 'MANAGER'])],
+            loadComponent: () => import('./pages/admin/boites-mail').then((m) => m.BoitesAdmin),
+          },
+          {
+            path: 'audit',
+            canActivate: [roleGuard(['ADMIN', 'AUDITEUR'])],
+            loadComponent: () => import('./pages/admin/audit').then((m) => m.AuditAdmin),
+          },
+        ],
+      },
+      {
         path: 'accueil',
         loadComponent: () => import('./pages/accueil').then((m) => m.Accueil),
       },
@@ -50,7 +79,6 @@ export const routes: Routes = [
         path: 'acces-refuse',
         loadComponent: () => import('./pages/acces-refuse').then((m) => m.AccesRefuse),
       },
-      // Les prochaines pages se brancheront ici, protégées par roleGuard([...])
     ],
   },
   { path: '**', redirectTo: '' },

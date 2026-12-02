@@ -51,3 +51,14 @@
   Il n'est affiché qu'à sa création (le serveur n'en garde que l'empreinte).
 - `/lien/:jeton` est une page publique : le téléchargement ne part qu'au clic, jamais au chargement de la page.
 - `GET /api/annuaire` fournit les noms des collègues à tous les rôles (sans email).
+
+## Administration (F5)
+
+- `/admin` : onglets selon le rôle. Utilisateurs, Équipes, Boîtes mail (ADMIN, MANAGER) ; Audit (ADMIN, AUDITEUR).
+- Utilisateurs : création (mot de passe initial généré dans le navigateur, affiché une seule fois), changement de rôle,
+  désactivation. On ne peut ni changer son propre rôle ni se désactiver, et il reste toujours un administrateur actif.
+  Une session déjà ouverte reste valable jusqu'à l'expiration du jeton (60 minutes).
+- Équipes : création, renommage, membres (ADMIN, MANAGER) ; suppression réservée à l'ADMIN.
+- Boîtes mail : état et relève à la demande ; l'ADMIN configure l'IMAP, le SMTP (testés avant enregistrement),
+  le mot de passe (jamais affiché), l'activation et la suppression.
+- Audit : filtres action, type, utilisateur, objet, dates ; entrées en rouge pour les refus et les échecs.
