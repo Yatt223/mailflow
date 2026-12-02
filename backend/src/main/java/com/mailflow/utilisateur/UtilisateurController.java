@@ -34,6 +34,15 @@ public class UtilisateurController {
         return service.lister(orgId).stream().map(UtilisateurResponse::from).toList();
     }
 
+    @PatchMapping("/utilisateurs/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public UtilisateurResponse modifier(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
+                                        @RequestBody ModificationUtilisateurRequest req) {
+        UUID orgId = UUID.fromString(jwt.getClaimAsString("org"));
+        UUID acteurId = UUID.fromString(jwt.getSubject());
+        return UtilisateurResponse.from(service.modifier(orgId, acteurId, id, req.role(), req.actif()));
+    }
+
     @PostMapping("/utilisateurs")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('ADMIN')")

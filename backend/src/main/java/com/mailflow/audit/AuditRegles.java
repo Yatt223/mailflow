@@ -21,6 +21,7 @@ public class AuditRegles {
         ajouter("DELETE /api/equipes/{id}", "EQUIPE_SUPPRIMEE", "EQUIPE");
         ajouter("PUT /api/equipes/{id}/membres/{utilisateurId}", "EQUIPE_MEMBRE_AJOUTE", "EQUIPE");
         ajouter("DELETE /api/equipes/{id}/membres/{utilisateurId}", "EQUIPE_MEMBRE_RETIRE", "EQUIPE");
+        ajouter("PATCH /api/utilisateurs/{id}", "UTILISATEUR_MODIFIE", "UTILISATEUR");
 
         // Mails
         ajouter("POST /api/mails", "MAIL_CREE", "MAIL");
