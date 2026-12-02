@@ -11,6 +11,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/inscription').then((m) => m.Inscription),
   },
   {
+    // Page publique : ouverte sans compte
+    path: 'lien/:jeton',
+    loadComponent: () => import('./pages/lien-public').then((m) => m.LienPublic),
+  },
+  {
     path: '',
     canActivate: [authGuard],
     loadComponent: () => import('./layout/coque').then((m) => m.Coque),
@@ -28,6 +33,14 @@ export const routes: Routes = [
       {
         path: 'mails/:id',
         loadComponent: () => import('./pages/fiche-mail').then((m) => m.FicheMail),
+      },
+      {
+        path: 'fichiers',
+        loadComponent: () => import('./pages/fichiers').then((m) => m.Fichiers),
+      },
+      {
+        path: 'fichiers/:id',
+        loadComponent: () => import('./pages/fiche-fichier').then((m) => m.FicheFichier),
       },
       {
         path: 'accueil',

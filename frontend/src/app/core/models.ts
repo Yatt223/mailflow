@@ -104,3 +104,54 @@ export interface ReponseRequest {
   corps: string;
   fichierIds: string[];
 }
+
+export type Droit = 'AUCUN' | 'LECTURE' | 'MODIFICATION' | 'PROPRIETAIRE';
+
+export interface FichierDroit extends FichierMeta {
+  droit: Droit;
+}
+
+export interface Partage {
+  id: string;
+  utilisateurId: string | null;
+  equipeId: string | null;
+  droit: Droit;
+  expireLe: string | null;
+  creeLe: string;
+}
+
+export interface PartageRequest {
+  utilisateurId?: string;
+  equipeId?: string;
+  droit: 'LECTURE' | 'MODIFICATION';
+  expireLe?: string;
+}
+
+export interface Equipe {
+  id: string;
+  nom: string;
+}
+
+export interface Lien {
+  id: string;
+  expireLe: string;
+  maxTelechargements: number | null;
+  nbTelechargements: number;
+  actif: boolean;
+  creeLe: string;
+}
+
+export interface LienCree {
+  id: string;
+  jeton: string;
+  chemin: string;
+  expireLe: string;
+  maxTelechargements: number | null;
+}
+
+export interface Collegue {
+  id: string;
+  prenom: string;
+  nom: string;
+  role: Role;
+}

@@ -1,27 +1,25 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { AuthService } from './auth.service';
-import { UtilisateurResume } from './models';
+import { Collegue } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class Annuaire {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
 
-  private readonly utilisateurs = signal<UtilisateurResume[]>([]);
+  private readonly liste = signal<Collegue[]>([]);
   private chargePour: string | null = null;
 
-  readonly assignables = computed(() =>
-    this.utilisateurs().filter((u) => u.actif && u.role !== 'AUDITEUR'),
-  );
-  private readonly index = computed(
-    () => new Map(this.utilisateurs().map((u) => [u.id, u] as const)),
-  );
+  readonly collegues = this.liste.asReadonly();
+  readonly assignables = computed(() => this.liste().filter((c) => c.role !== 'AUDITEUR'));
+  private readonly index = computed(() => new Map(this.liste().map((c) => [c.id, c] as const)));
 
   constructor() {
+    // Vidé à la déconnexion : un autre utilisateur ne doit jamais voir les noms d'une autre organisation
     effect(() => {
       if (!this.auth.connecte()) {
-        this.utilisateurs.set([]);
+        this.liste.set([]);
         this.chargePour = null;
       }
     });
@@ -30,11 +28,10 @@ export class Annuaire {
   charger(): void {
     const organisation = this.auth.session()?.organisationId;
     if (!organisation || this.chargePour === organisation) return;
-    if (!this.auth.possedeRole(['ADMIN', 'MANAGER'])) return;
 
     this.chargePour = organisation;
-    this.http.get<UtilisateurResume[]>('/api/utilisateurs').subscribe({
-      next: (liste) => this.utilisateurs.set(liste),
+    this.http.get<Collegue[]>('/api/annuaire').subscribe({
+      next: (liste) => this.liste.set(liste),
       error: () => (this.chargePour = null),
     });
   }
@@ -42,7 +39,7 @@ export class Annuaire {
   nom(id: string | null): string {
     if (!id) return 'Non assigné';
     if (id === this.auth.session()?.utilisateurId) return 'Moi';
-    const utilisateur = this.index().get(id);
-    return utilisateur ? `${utilisateur.prenom} ${utilisateur.nom}` : 'Un collègue';
+    const collegue = this.index().get(id);
+    return collegue ? `${collegue.prenom} ${collegue.nom}` : 'Un collègue';
   }
 }

@@ -40,3 +40,14 @@
 - L'expéditeur est toujours l'adresse de la boîte choisie : il n'est jamais saisi.
 - La liste des boîtes d'envoi vient de `GET /api/boites-mail/expedition` (sans hôtes ni identifiants).
 - Messages d'erreur dédiés : limite d'envois (429), serveur de messagerie refusant le mail (502), fichier refusé.
+
+## Fichiers et partage (F4)
+
+- `/fichiers` : « Mes fichiers » et « Partagés avec moi », dépôt multiple (types et 25 Mo vérifiés avant l'envoi).
+- `/fichiers/:id` : téléchargement ; renommage et remplacement (droit Modification) ; suppression, partages et liens (propriétaire).
+- Un partage vise un utilisateur ou une équipe, en Lecture ou en Modification, avec une expiration facultative.
+  Un auditeur reste en lecture seule.
+- Un lien de téléchargement dure 7 jours au maximum et peut être limité en nombre de téléchargements.
+  Il n'est affiché qu'à sa création (le serveur n'en garde que l'empreinte).
+- `/lien/:jeton` est une page publique : le téléchargement ne part qu'au clic, jamais au chargement de la page.
+- `GET /api/annuaire` fournit les noms des collègues à tous les rôles (sans email).

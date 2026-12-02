@@ -94,6 +94,7 @@ export class Coque {
   // Les prochaines étapes ajoutent ici leurs entrées, avec les rôles autorisés
   private readonly toutes: Entree[] = [
     { libelle: 'Boîte de réception', lien: '/mails', roles: null },
+    { libelle: 'Fichiers', lien: '/fichiers', roles: null },
     { libelle: 'Ma session', lien: '/accueil', roles: null },
   ];
 
