@@ -62,3 +62,15 @@
 - Boîtes mail : état et relève à la demande ; l'ADMIN configure l'IMAP, le SMTP (testés avant enregistrement),
   le mot de passe (jamais affiché), l'activation et la suppression.
 - Audit : filtres action, type, utilisateur, objet, dates ; entrées en rouge pour les refus et les échecs.
+## Compte et sécurité de la session (F6)
+- Jeton d'accès (10 min) en mémoire ; jeton de rafraîchissement dans un cookie httpOnly (`mailflow_rt`,
+  SameSite=Strict, Path=/api/auth, Secure en production). Un rechargement de page rouvre la session.
+- Sur un 401, l'application rafraîchit en silence et rejoue la requête une fois. Si le rafraîchissement échoue :
+  retour à la connexion.
+- Session : 30 min d'inactivité, 12 h au plus. Fermer le navigateur la termine.
+- Rotation du jeton à chaque rafraîchissement ; un jeton rejoué ferme toute la session (vol présumé).
+- Un compte désactivé ou une session révoquée est refusé dès l'appel suivant (état vérifié côté serveur).
+- Changement de mot de passe : ferme les autres sessions. Réinitialisation par l'administrateur : mot de passe
+  temporaire, changement obligatoire à la connexion suivante (rien d'autre n'est accessible avant).
+- 5 échecs en 15 minutes bloquent la connexion (par IP et compte) et le changement de mot de passe.
+- Dev : `mailflow.session.cookie-secure=false` (local uniquement). En production : HTTPS et `true`.

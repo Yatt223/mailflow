@@ -21,4 +21,8 @@ export class UtilisateursApi {
   ): Observable<UtilisateurResume> {
     return this.http.patch<UtilisateurResume>(`/api/utilisateurs/${id}`, changement);
   }
+
+  reinitialiserMotDePasse(id: string, motDePasse: string): Observable<void> {
+    return this.http.post<void>(`/api/utilisateurs/${id}/mot-de-passe`, { motDePasse });
+  }
 }

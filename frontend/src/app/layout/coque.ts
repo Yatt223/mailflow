@@ -22,6 +22,7 @@ interface Entree {
         }
       </nav>
       <div class="utilisateur">
+        <a routerLink="/mot-de-passe">Mot de passe</a>
         <span>{{ auth.session()?.email }}</span>
         <span class="badge">{{ auth.session()?.role }}</span>
         <button type="button" class="secondaire" (click)="auth.deconnexion()">

@@ -8,6 +8,12 @@ import { Notifications } from '../../core/notifications';
 import { motDePasseAleatoire } from '../../core/secrets';
 import { UtilisateursApi } from '../../core/utilisateurs-api';
 
+interface Recapitulatif {
+  email: string;
+  motDePasse: string;
+  temporaire: boolean;
+}
+
 @Component({
   selector: 'app-utilisateurs-admin',
   imports: [ReactiveFormsModule],
@@ -20,8 +26,11 @@ import { UtilisateursApi } from '../../core/utilisateurs-api';
 
     @if (recapitulatif(); as recap) {
       <div class="alerte info" role="status">
-        <strong>Compte créé pour {{ recap.email }}.</strong>
-        Mot de passe initial : <code>{{ recap.motDePasse }}</code>
+        <strong
+          >{{ recap.temporaire ? 'Mot de passe temporaire défini pour ' : 'Compte créé pour '
+          }}{{ recap.email }}.</strong
+        >
+        Mot de passe : <code>{{ recap.motDePasse }}</code>
         <div class="rangee">
           <button type="button" class="secondaire" (click)="copier(recap.motDePasse)">
             Copier
@@ -30,7 +39,11 @@ import { UtilisateursApi } from '../../core/utilisateurs-api';
             J'ai noté le mot de passe
           </button>
         </div>
-        <span>Ce mot de passe ne sera plus affiché. Transmettez-le par un canal sûr.</span>
+        <span>
+          Ce mot de passe ne sera plus affiché. Transmettez-le par un canal sûr : la personne devra
+          {{ recap.temporaire ? 'le changer' : 'le changer dès que possible' }}
+          {{ recap.temporaire ? 'à sa prochaine connexion.' : '.' }}
+        </span>
       </div>
     }
 
@@ -57,7 +70,9 @@ import { UtilisateursApi } from '../../core/utilisateurs-api';
               @if (estAdmin()) {
                 <td>
                   @if (u.id === moi()) {
-                    <span class="discret">Votre compte</span>
+                    <span class="discret"
+                      >Votre compte (voir « Mot de passe » en haut de page)</span
+                    >
                   } @else {
                     <div class="actions">
                       <select
@@ -78,6 +93,14 @@ import { UtilisateursApi } from '../../core/utilisateurs-api';
                       >
                         {{ u.actif ? 'Désactiver' : 'Réactiver' }}
                       </button>
+                      <button
+                        type="button"
+                        class="secondaire"
+                        [disabled]="occupe()"
+                        (click)="ouvrirReinit(u)"
+                      >
+                        Réinitialiser le mot de passe
+                      </button>
                     </div>
                   }
                 </td>
@@ -95,6 +118,33 @@ import { UtilisateursApi } from '../../core/utilisateurs-api';
     </div>
 
     @if (estAdmin()) {
+      @if (cible(); as c) {
+        <section class="carte">
+          <h3>Réinitialiser le mot de passe de {{ c.prenom }} {{ c.nom }}</h3>
+          <p class="discret">
+            Un mot de passe temporaire est défini : la personne devra en choisir un nouveau à sa
+            prochaine connexion, et ses sessions ouvertes sont fermées immédiatement.
+          </p>
+          <form [formGroup]="formReinit" (ngSubmit)="reinitialiser()" novalidate>
+            <label for="mdp-temporaire">Mot de passe temporaire (12 caractères minimum)</label>
+            <div class="rangee">
+              <input
+                id="mdp-temporaire"
+                type="text"
+                formControlName="motDePasse"
+                autocomplete="new-password"
+                spellcheck="false"
+              />
+              <button type="button" class="secondaire" (click)="genererReinit()">Générer</button>
+            </div>
+            <div class="rangee">
+              <button type="submit" [disabled]="occupe()">Réinitialiser</button>
+              <button type="button" class="secondaire" (click)="cible.set(null)">Annuler</button>
+            </div>
+          </form>
+        </section>
+      }
+
       <section class="carte">
         <h3>Créer un utilisateur</h3>
         <form [formGroup]="formulaire" (ngSubmit)="creer()" novalidate>
@@ -147,6 +197,7 @@ import { UtilisateursApi } from '../../core/utilisateurs-api';
     }
     .actions {
       display: flex;
+      flex-wrap: wrap;
       gap: 0.5rem;
       align-items: center;
     }
@@ -181,7 +232,8 @@ export class UtilisateursAdmin {
   protected readonly chargement = signal(true);
   protected readonly erreur = signal<string | null>(null);
   protected readonly occupe = signal(false);
-  protected readonly recapitulatif = signal<{ email: string; motDePasse: string } | null>(null);
+  protected readonly recapitulatif = signal<Recapitulatif | null>(null);
+  protected readonly cible = signal<UtilisateurResume | null>(null);
   private motGenere: string | null = null;
 
   protected readonly estAdmin = computed(() => this.auth.role() === 'ADMIN');
@@ -193,6 +245,10 @@ export class UtilisateursAdmin {
     email: ['', [Validators.required, Validators.email]],
     motDePasse: ['', [Validators.required, Validators.minLength(12), Validators.maxLength(100)]],
     role: ['AGENT' as Role],
+  });
+
+  protected readonly formReinit = this.fb.nonNullable.group({
+    motDePasse: ['', [Validators.required, Validators.minLength(12), Validators.maxLength(100)]],
   });
 
   constructor() {
@@ -211,6 +267,11 @@ export class UtilisateursAdmin {
   protected generer(): void {
     this.motGenere = motDePasseAleatoire(16);
     this.formulaire.controls.motDePasse.setValue(this.motGenere);
+  }
+
+  protected genererReinit(): void {
+    this.motGenere = motDePasseAleatoire(16);
+    this.formReinit.controls.motDePasse.setValue(this.motGenere);
   }
 
   protected creer(): void {
@@ -243,7 +304,7 @@ export class UtilisateursAdmin {
           // Le mot de passe n'est réaffiché que s'il a été généré ici (l'administrateur ne l'a pas choisi)
           this.recapitulatif.set(
             this.motGenere === v.motDePasse
-              ? { email: cree.email, motDePasse: v.motDePasse }
+              ? { email: cree.email, motDePasse: v.motDePasse, temporaire: false }
               : null,
           );
           this.motGenere = null;
@@ -265,6 +326,52 @@ export class UtilisateursAdmin {
       });
   }
 
+  protected ouvrirReinit(utilisateur: UtilisateurResume): void {
+    this.formReinit.reset();
+    this.motGenere = null;
+    this.cible.set(utilisateur);
+  }
+
+  protected reinitialiser(): void {
+    const utilisateur = this.cible();
+    const motDePasse = this.formReinit.controls.motDePasse.value;
+    if (!utilisateur) return;
+    if (this.formReinit.invalid) {
+      this.erreur.set('Le mot de passe doit contenir au moins 12 caractères.');
+      return;
+    }
+    const question = `Réinitialiser le mot de passe de ${utilisateur.prenom} ${utilisateur.nom} ? Ses sessions ouvertes seront fermées.`;
+    if (!confirm(question)) return;
+
+    this.erreur.set(null);
+    this.occupe.set(true);
+    this.api.reinitialiserMotDePasse(utilisateur.id, motDePasse).subscribe({
+      next: () => {
+        this.recapitulatif.set(
+          this.motGenere === motDePasse
+            ? { email: utilisateur.email, motDePasse, temporaire: true }
+            : null,
+        );
+        this.motGenere = null;
+        this.cible.set(null);
+        this.formReinit.reset();
+        this.notifications.afficher('Mot de passe réinitialisé.');
+        this.occupe.set(false);
+      },
+      error: (e: unknown) => {
+        this.occupe.set(false);
+        this.erreur.set(
+          messageErreur(e, {
+            400: 'Mot de passe invalide : 12 caractères minimum.',
+            403: 'Seul un administrateur peut réinitialiser un mot de passe.',
+            404: 'Cet utilisateur est introuvable.',
+            409: 'Pour votre propre compte, utilisez « Mot de passe » en haut de page.',
+          }),
+        );
+      },
+    });
+  }
+
   protected changerRole(utilisateur: UtilisateurResume, champ: HTMLSelectElement): void {
     const role = champ.value as Role;
     if (!ROLES.includes(role) || role === utilisateur.role) {
@@ -282,7 +389,7 @@ export class UtilisateursAdmin {
   protected basculer(utilisateur: UtilisateurResume): void {
     const desactiver = utilisateur.actif;
     const question = desactiver
-      ? `Désactiver ${utilisateur.prenom} ${utilisateur.nom} ? Cette personne ne pourra plus se connecter ; une session déjà ouverte reste valable jusqu'à son expiration.`
+      ? `Désactiver ${utilisateur.prenom} ${utilisateur.nom} ? Ses sessions ouvertes sont fermées immédiatement et cette personne ne pourra plus se connecter.`
       : `Réactiver ${utilisateur.prenom} ${utilisateur.nom} ?`;
     if (!confirm(question)) return;
     this.modifier(utilisateur, { actif: !desactiver });

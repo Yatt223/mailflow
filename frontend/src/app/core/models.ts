@@ -23,6 +23,7 @@ export interface Session {
   email: string;
   role: Role;
   expireLe: number; // millisecondes depuis 1970
+  changementRequis: boolean;
 }
 
 export interface Moi {

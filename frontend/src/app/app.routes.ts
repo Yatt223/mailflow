@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, redirectionAdmin, roleGuard } from './core/guards';
+import { authGuard, redirectionAdmin, roleGuard, sessionGuard } from './core/guards';
 
 export const routes: Routes = [
   {
@@ -9,6 +9,12 @@ export const routes: Routes = [
   {
     path: 'inscription',
     loadComponent: () => import('./pages/inscription').then((m) => m.Inscription),
+  },
+  {
+    // Accessible dès que la session est ouverte, y compris quand le changement est obligatoire
+    path: 'mot-de-passe',
+    canActivate: [sessionGuard],
+    loadComponent: () => import('./pages/mot-de-passe').then((m) => m.MotDePasse),
   },
   {
     // Page publique : ouverte sans compte

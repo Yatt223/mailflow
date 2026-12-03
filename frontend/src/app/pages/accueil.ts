@@ -19,7 +19,7 @@ import { Moi } from '../core/models';
           <dd>{{ session.email }}</dd>
           <dt>Rôle</dt>
           <dd>{{ session.role }}</dd>
-          <dt>Session valable jusqu'à</dt>
+        <dt>Jeton d'accès valable jusqu'à</dt>
           <dd>{{ session.expireLe | date: 'HH:mm' }}</dd>
         </dl>
       </section>

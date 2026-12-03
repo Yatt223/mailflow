@@ -1,10 +1,24 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable, tap } from 'rxjs';
+import {
+  catchError,
+  finalize,
+  map,
+  Observable,
+  of,
+  shareReplay,
+  switchMap,
+  tap,
+  throwError,
+  timer,
+} from 'rxjs';
 import { InscriptionDonnees, Role, Session, TokenResponse } from './models';
 
 const ROLES: Role[] = ['ADMIN', 'MANAGER', 'AGENT', 'AUDITEUR'];
+
+// Ce en-tête ne peut pas être ajouté par une page tierce : protection contre les requêtes inter-sites
+const ENTETE_AJAX = { 'X-Requested-With': 'MailFlow' };
 
 interface JetonCharge {
   sub: string;
@@ -12,10 +26,11 @@ interface JetonCharge {
   role: string;
   email: string;
   exp: number;
+  chg?: boolean;
 }
 
 // Lecture des informations du jeton pour l'affichage. Ce n'est PAS une vérification :
-// c'est le serveur qui valide la signature à chaque appel.
+// c'est le serveur qui valide la signature et l'état du compte à chaque appel.
 function decoderJeton(jeton: string): JetonCharge {
   const partie = jeton.split('.')[1];
   if (!partie) throw new Error('Jeton illisible');
@@ -29,14 +44,16 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
 
-  // Le jeton reste en mémoire : jamais dans localStorage ni sessionStorage (lisibles par un script injecté).
-  // Conséquence : un rechargement de la page ramène à la connexion.
+  // Le jeton d'accès reste en mémoire (10 minutes). Le jeton de rafraîchissement est dans un cookie httpOnly,
+  // que JavaScript ne peut pas lire : un script injecté ne peut donc pas le voler.
   private readonly etat = signal<Session | null>(null);
-  private minuteur: ReturnType<typeof setTimeout> | undefined;
+  private restaurationTentee = false;
+  private enCours: Observable<string> | null = null;
 
   readonly session = this.etat.asReadonly();
   readonly connecte = computed(() => this.etat() !== null);
   readonly role = computed(() => this.etat()?.role ?? null);
+  readonly changementRequis = computed(() => this.etat()?.changementRequis ?? false);
 
   get token(): string | null {
     return this.etat()?.token ?? null;
@@ -54,10 +71,55 @@ export class AuthService {
       .pipe(tap((reponse) => this.ouvrirSession(reponse)));
   }
 
+  changerMotDePasse(actuel: string, nouveau: string): Observable<TokenResponse> {
+    return this.http
+      .put<TokenResponse>('/api/moi/mot-de-passe', {
+        motDePasseActuel: actuel,
+        nouveauMotDePasse: nouveau,
+      })
+      .pipe(tap((reponse) => this.ouvrirSession(reponse)));
+  }
+
+  /**
+   * Au démarrage ou après un rechargement : tente de rouvrir la session grâce au cookie.
+   * Un seul essai par chargement de page ; ensuite, seule une connexion ouvre une session.
+   */
+  restaurer(): Observable<boolean> {
+    if (this.connecte()) return of(true);
+    if (this.restaurationTentee) return of(false);
+    this.restaurationTentee = true;
+    return this.rafraichir().pipe(
+      map(() => true),
+      catchError(() => of(false)),
+    );
+  }
+
+  /** Obtient un nouveau jeton d'accès. Plusieurs appels simultanés n'en font qu'un. */
+  rafraichir(): Observable<string> {
+    if (!this.enCours) {
+      this.enCours = this.appelRafraichissement().pipe(
+        tap((reponse) => this.ouvrirSession(reponse)),
+        map((reponse) => reponse.token),
+        finalize(() => (this.enCours = null)),
+        shareReplay({ bufferSize: 1, refCount: false }),
+      );
+    }
+    return this.enCours;
+  }
+
   deconnexion(expire = false): void {
-    clearTimeout(this.minuteur);
     this.etat.set(null);
+    // Si la session a expiré, le serveur a déjà supprimé le cookie ; sinon on la ferme explicitement
+    if (!expire) {
+      this.http
+        .post('/api/auth/deconnexion', null, { headers: ENTETE_AJAX })
+        .subscribe({ error: () => undefined });
+    }
     void this.router.navigate(['/connexion'], expire ? { queryParams: { expire: 1 } } : {});
+  }
+
+  exigerChangement(): void {
+    void this.router.navigate(['/mot-de-passe']);
   }
 
   possedeRole(roles: Role[]): boolean {
@@ -65,25 +127,31 @@ export class AuthService {
     return role !== null && roles.includes(role);
   }
 
+  private appelRafraichissement(): Observable<TokenResponse> {
+    const appel = () =>
+      this.http.post<TokenResponse>('/api/auth/rafraichir', null, { headers: ENTETE_AJAX });
+    return appel().pipe(
+      // 409 : un autre onglet vient de rafraîchir. Le cookie est à jour : on réessaie une fois.
+      catchError((e: unknown) =>
+        e instanceof HttpErrorResponse && e.status === 409
+          ? timer(400).pipe(switchMap(() => appel()))
+          : throwError(() => e),
+      ),
+    );
+  }
+
   private ouvrirSession(reponse: TokenResponse): void {
     const charge = decoderJeton(reponse.token);
     if (!ROLES.includes(charge.role as Role) || !charge.exp) throw new Error('Jeton invalide');
 
-    const session: Session = {
+    this.etat.set({
       token: reponse.token,
       utilisateurId: charge.sub,
       organisationId: charge.org,
       email: charge.email,
       role: charge.role as Role,
       expireLe: charge.exp * 1000,
-    };
-    this.etat.set(session);
-
-    // Déconnexion automatique à l'expiration du jeton
-    clearTimeout(this.minuteur);
-    this.minuteur = setTimeout(
-      () => this.deconnexion(true),
-      Math.max(session.expireLe - Date.now(), 0),
-    );
+      changementRequis: charge.chg === true,
+    });
   }
 }
