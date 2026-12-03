@@ -22,6 +22,8 @@ public class AuditRegles {
         ajouter("PUT /api/equipes/{id}/membres/{utilisateurId}", "EQUIPE_MEMBRE_AJOUTE", "EQUIPE");
         ajouter("DELETE /api/equipes/{id}/membres/{utilisateurId}", "EQUIPE_MEMBRE_RETIRE", "EQUIPE");
         ajouter("PATCH /api/utilisateurs/{id}", "UTILISATEUR_MODIFIE", "UTILISATEUR");
+        ajouter("PUT /api/moi/mot-de-passe", "MOT_DE_PASSE_CHANGE", "UTILISATEUR");
+        ajouter("POST /api/utilisateurs/{id}/mot-de-passe", "MOT_DE_PASSE_REINITIALISE", "UTILISATEUR");
 
         // Mails
         ajouter("POST /api/mails", "MAIL_CREE", "MAIL");

@@ -14,6 +14,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import com.mailflow.auth.ChangementMotDePasseFiltre;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -42,6 +44,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/utilisateurs").hasAnyRole("ADMIN", "MANAGER")
                         .requestMatchers(HttpMethod.POST, "/api/utilisateurs").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/api/utilisateurs/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/utilisateurs/*/mot-de-passe").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/mails").hasAnyRole("ADMIN", "MANAGER", "AGENT")
                         .requestMatchers(HttpMethod.PUT, "/api/mails/*/assignation").hasAnyRole("ADMIN", "MANAGER")
                         .requestMatchers(HttpMethod.DELETE, "/api/mails/*").hasRole("ADMIN")
@@ -67,6 +70,7 @@ public class SecurityConfig {
                     o.jwt(j -> j.jwtAuthenticationConverter(jwtConverter));
                     o.accessDeniedHandler(refus);
                 });
+        http.addFilterAfter(new ChangementMotDePasseFiltre(), BearerTokenAuthenticationFilter.class);
         return http.build();
     }
 }

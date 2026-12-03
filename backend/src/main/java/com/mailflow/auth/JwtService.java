@@ -21,16 +21,17 @@ public class JwtService {
 
     public TokenResponse generer(Utilisateur u) {
         Instant maintenant = Instant.now();
-        JwtClaimsSet claims = JwtClaimsSet.builder()
+        JwtClaimsSet.Builder claims = JwtClaimsSet.builder()
                 .subject(u.getId().toString())
                 .issuedAt(maintenant)
                 .expiresAt(maintenant.plus(duree))
                 .claim("org", u.getOrganisationId().toString())
                 .claim("role", u.getRole().name())
-                .claim("email", u.getEmail())
-                .build();
+                .claim("email", u.getEmail());
+        if (u.isMotDePasseAChanger()) claims.claim("chg", true);
+
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
-        String token = encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+        String token = encoder.encode(JwtEncoderParameters.from(header, claims.build())).getTokenValue();
         return new TokenResponse(token, "Bearer", duree.toSeconds());
     }
 }

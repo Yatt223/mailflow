@@ -12,6 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
@@ -26,11 +27,12 @@ public class AuthService {
     private final UtilisateurRepository utilisateurs;
     private final UtilisateurService utilisateurService;
     private final PasswordEncoder passwordEncoder;
-    private final JwtService jwtService;
+    private final SessionService sessions;
     private final AuditService audit;
+    private final LimiteurEssais limiteur;
 
     @Transactional
-    public TokenResponse inscrire(InscriptionRequest req, String ip) {
+    public SessionOuverte inscrire(InscriptionRequest req, String ip) {
         Organisation org = new Organisation();
         org.setNom(req.organisation().trim());
         org = organisations.save(org);
@@ -38,16 +40,22 @@ public class AuthService {
                 req.motDePasse(), req.prenom(), req.nom(), Role.ADMIN);
         audit.enregistrer(org.getId(), admin.getId(), "ORGANISATION_CREEE", "ORGANISATION",
                 org.getId(), Map.of("ip", String.valueOf(ip)));
-        return jwtService.generer(admin);
+        return sessions.ouvrir(admin, ip);
     }
 
-    public TokenResponse connecter(ConnexionRequest req, String ip) {
-        Optional<Utilisateur> candidat = utilisateurs.findByEmailIgnoreCase(req.email().trim());
+    public SessionOuverte connecter(ConnexionRequest req, String ip) {
+        String email = req.email().trim();
+        // La clé associe l'adresse IP et le compte : un tiers ne peut pas verrouiller le compte d'un autre depuis son poste
+        String cle = ip + "|" + email.toLowerCase(Locale.ROOT);
+        limiteur.verifier(cle);
+
+        Optional<Utilisateur> candidat = utilisateurs.findByEmailIgnoreCase(email);
         String hash = candidat.map(Utilisateur::getMotDePasseHash).orElse(HASH_FACTICE);
         boolean motDePasseValide = passwordEncoder.matches(req.motDePasse(), hash);
         boolean valide = motDePasseValide && candidat.filter(Utilisateur::isActif).isPresent();
 
         if (!valide) {
+            limiteur.echec(cle);
             if (candidat.isPresent()) {
                 Utilisateur u = candidat.get();
                 audit.enregistrer(u.getOrganisationId(), u.getId(), "CONNEXION_ECHEC", "UTILISATEUR",
@@ -58,9 +66,10 @@ public class AuthService {
             }
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Identifiants invalides");
         }
+        limiteur.reussite(cle);
         Utilisateur u = candidat.get();
         audit.enregistrer(u.getOrganisationId(), u.getId(), "CONNEXION", "UTILISATEUR",
                 u.getId(), Map.of("ip", String.valueOf(ip)));
-        return jwtService.generer(u);
+        return sessions.ouvrir(u, ip);
     }
 }

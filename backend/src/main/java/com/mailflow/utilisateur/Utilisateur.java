@@ -38,4 +38,12 @@ public class Utilisateur {
 
     @Column(name = "cree_le", nullable = false, updatable = false)
     private Instant creeLe = Instant.now();
+
+    // Les jetons d'accès émis avant cette date sont refusés (révocation immédiate)
+    @Column(name = "sessions_valides_depuis", nullable = false)
+    private Instant sessionsValidesDepuis = Instant.now();
+
+    // Vrai après une réinitialisation par un administrateur : le mot de passe doit être changé
+    @Column(name = "mot_de_passe_a_changer", nullable = false)
+    private boolean motDePasseAChanger = false;
 }
